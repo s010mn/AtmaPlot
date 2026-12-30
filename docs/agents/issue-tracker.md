@@ -28,7 +28,9 @@ gh api graphql -f query='query {repository(owner:"s010mn",name:"AtmaPlot"){issue
 
 ### 增加原生子议题和依赖
 
-每张票正文以 `## Question` 开始，写清一个待解决的问题。先建票并加类型标签，再建立父子关系，最后设置阻塞关系。路径中的编号与请求中的数字数据库 ID 不同。先用 `gh api repos/s010mn/AtmaPlot/issues/<number> --jq .id` 获取 ID。
+一个决策对应一个原生子议题。正文以 `## Question` 开始，只写问题与必要背景。每张决策票从 `wayfinder:research`、`wayfinder:prototype`、`wayfinder:grilling`、`wayfinder:task` 中选一个类型标签。
+
+先建票并加类型标签，再建立父子关系，最后设置阻塞关系。路径中的编号与请求中的数字数据库 ID 不同。先用 `gh api repos/s010mn/AtmaPlot/issues/<number> --jq .id` 获取 ID。
 
 ```text
 gh api --method POST repos/s010mn/AtmaPlot/issues/1/sub_issues -F sub_issue_id=<child-id>
