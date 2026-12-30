@@ -1,6 +1,8 @@
 # 机理图的 TikZ 源码和导出文件能证明什么
 
-[调研问题 #15](https://github.com/s010mn/AtmaPlot/issues/15) 以 [AtmaPlot 6a093f6](https://github.com/s010mn/AtmaPlot/tree/6a093f6a4398965ce2c8855564ddb9596258a573) 的未修改输出为准。源码记录绘图指令，编译结果记录工具是否接受它。图中物理量与模型是否相符，还要对照原始输入和假设。
+[TikZ 源码、编译日志与矢量导出各能证明哪些机理图事实？](https://github.com/s010mn/AtmaPlot/issues/15)
+
+本次调研以 [AtmaPlot 6a093f6](https://github.com/s010mn/AtmaPlot/tree/6a093f6a4398965ce2c8855564ddb9596258a573) 的未修改输出为准。源码记录绘图指令，编译结果记录工具是否接受它。图中物理量与模型是否相符，还要对照原始输入和假设。
 
 ## 从公开示例追到 TeX
 
