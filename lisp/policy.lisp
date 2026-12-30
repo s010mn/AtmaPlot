@@ -73,8 +73,18 @@
           (let ((a (side x1 y1)) (b (side x2 y2)))
             (and (< (min a b) (- margin)) (> (max a b) margin))))))))
 
-(defun proper-crossing-p (a b)
-  (and (straddles-p a b) (straddles-p b a)))
+(defun shared-run-p (a b)
+  (destructuring-bind (x y u v) a
+    (destructuring-bind (p q r s) b
+      (flet ((same (a b) (<= (abs (- a b)) +edge-tolerance+))
+             (overlap (a b c d)
+               (> (- (min (max a b) (max c d)) (max (min a b) (min c d)))
+                  +edge-tolerance+)))
+        (or (and (same x u) (same x p) (same x r) (overlap y v q s))
+            (and (same y v) (same y q) (same y s) (overlap x u p r)))))))
+
+(defun wire-conflict-p (a b)
+  (or (and (straddles-p a b) (straddles-p b a)) (shared-run-p a b)))
 
 (defun count-pairs (predicate items)
   (loop for (item . rest) on items
@@ -94,7 +104,7 @@
                          (count-pairs #'overlap-p boxes)
                          (loop for box in boxes
                                sum (count-if (lambda (s) (penetrates-p box s)) segments))
-                         (if flow (count-pairs #'proper-crossing-p segments) 0)))
+                         (if flow (count-pairs #'wire-conflict-p segments) 0)))
            (length-cost (if flow
                             (min (1- +conflict-cost+)
                                  (floor (loop for s in segments sum (segment-length s))))

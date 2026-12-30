@@ -51,6 +51,11 @@
        "(1 :flow ((() ((1 1 7 9))) (() ((1 1 4 5))) (() ((1 1 1 6)))))"
        "{\"choice\":1,\"scores\":[10,5,5],\"conflicts\":[0,0,0]}")
 
+(check "Reversed wires share a run even without a strict crossing."
+       "(1 :flow ((() ((10 30 10 10) (10 20 10 40)))
+                  (() ((10 30 10 10) (10 10 20 10)))))"
+       "{\"choice\":1,\"scores\":[1040,30],\"conflicts\":[1,0]}")
+
 (check "A connector on a border is clear. One through a node is blocked."
        "(1 :flow ((((10 10 20 20)) ((15 0 15 30)))
                   (((10 10 20 20)) ((10 0 10 30)))))"
