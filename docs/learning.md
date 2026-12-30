@@ -1,6 +1,8 @@
 # 怎样用失败样例改进排版
 
-AtmaPlot 沿用 [OriginPilot 的启发式学习定义](https://github.com/s010mn/OriginPilot/issues/6)。学习发生在开发阶段。改进保存在可执行的策略和测试中。给定同一输入和版本，布局选择无需联网，也无需依赖之前某次对话。
+AtmaPlot 沿用 [OriginPilot 的启发式学习定义](https://github.com/s010mn/OriginPilot/issues/6)。后续实验设计在 [AtmaPlot 科研绘图启发式学习实验决策地图](https://github.com/s010mn/AtmaPlot/issues/1) 讨论。[决策地图导读](wayfinder.md)列出了原议题与调研依据。
+
+学习发生在开发阶段。改进保存在可执行的策略和测试中。给定同一输入和版本，布局选择无需联网，也无需依赖之前某次对话。
 
 ## 一个漏检
 

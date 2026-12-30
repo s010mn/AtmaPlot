@@ -4,6 +4,8 @@
 
 AtmaPlot 用 Rust 读取数据并生成候选图，Common Lisp 检查遮挡、交叉和重合。选定布局后，线图交给 OriginPro，机理图写成 TikZ，流程图写成 draw.io。只有线图需要 Origin。三种图都能导出 PDF、SVG 和 PNG。
 
+[AtmaPlot 科研绘图启发式学习实验决策地图](https://github.com/s010mn/AtmaPlot/issues/1) · [五组实验与议题对照](docs/wayfinder.md) · [领域术语](CONTEXT.md)
+
 | [定量线图](examples/line.json) | [机理图](examples/mechanism.json) | [流程图](examples/flow.json) |
 |:--:|:--:|:--:|
 | ![两条归一化开度曲线](docs/gallery/line.png) | ![同一截面受压前后的轮廓和尺寸](docs/gallery/mechanism.png) | ![压力记录的分支处理与检验](docs/gallery/flow.png) |
