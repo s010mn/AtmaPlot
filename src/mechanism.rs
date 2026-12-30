@@ -1,5 +1,5 @@
 use crate::Geometry;
-use anyhow::{ensure, Context, Result};
+use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::fmt::Write;
 

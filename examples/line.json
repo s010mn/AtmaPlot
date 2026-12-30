@@ -1,0 +1,14 @@
+{
+  "kind": "line",
+  "csv": "synthetic.csv",
+  "x": "seconds",
+  "series": [
+    {"column": "outer", "label": "边缝"},
+    {"column": "inner", "label": "中间缝"}
+  ],
+  "xlabel": "停泵后时间 Δt/s",
+  "ylabel": "归一化开度",
+  "xlim": [0, 120, 20],
+  "ylim": [0, 1.1, 0.2],
+  "x_refs": [60]
+}

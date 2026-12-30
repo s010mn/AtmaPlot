@@ -1,0 +1,7 @@
+[
+  {"spec":"line.json", "kind":"line", "baseline_min_conflicts":0, "max_conflicts":0},
+  {"spec":"rising.json", "kind":"line", "baseline_min_conflicts":1, "max_conflicts":0},
+  {"spec":"mechanism.json", "kind":"mechanism", "baseline_min_conflicts":1, "max_conflicts":0},
+  {"spec":"flow.json", "kind":"flow", "baseline_min_conflicts":0, "max_conflicts":0},
+  {"spec":"crossing.json", "kind":"flow", "baseline_min_conflicts":1, "max_conflicts":0}
+]

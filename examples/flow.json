@@ -1,0 +1,17 @@
+{
+  "kind": "flow",
+  "nodes": [
+    {"id": "input", "label": "停泵压力记录"},
+    {"id": "window", "label": "有效观测窗口"},
+    {"id": "decay", "label": "压力衰减特征"},
+    {"id": "slope", "label": "压力导数特征"},
+    {"id": "joint", "label": "联合参数估计"},
+    {"id": "check", "label": "独立数据检验"}
+  ],
+  "edges": [
+    ["input", "window"],
+    ["window", "decay"], ["window", "slope"],
+    ["decay", "joint"], ["slope", "joint"],
+    ["joint", "check"]
+  ]
+}
