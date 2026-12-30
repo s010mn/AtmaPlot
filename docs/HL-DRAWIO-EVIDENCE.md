@@ -1,6 +1,8 @@
 # draw.io 流程图的连接与改稿证据
 
-[问题 #19](https://github.com/s010mn/AtmaPlot/issues/19) 关注一条边究竟连接了谁。核对原生关系要解析边的 `source` 和 `target`，再与输入的有序节点对逐一比对。端口和折点描述走线。改稿后能否保持连接，还要观察编辑器里的移动和重开结果。
+[draw.io 的连接端点、折点与导出图各能证明哪些流程关系？](https://github.com/s010mn/AtmaPlot/issues/19)
+
+核对原生关系要解析边的 `source` 和 `target`，再与输入的有序节点对逐一比对。端口和折点描述走线。改稿后能否保持连接，还要观察编辑器里的移动和重开结果。
 
 ## 从输入追到原生对象
 
@@ -17,7 +19,7 @@
 
 本次在该提交用 `cargo build --locked --offline` 构建，再对两个示例执行 `atmaplot render <输入文件> --source-only -o <新目录>`。解析两份 XML 后，节点标签、全部有向端点与输入一致，端口比例均在 0 至 1 之间。[分支示例](../examples/flow.json) 中 `e1` 从 `window` 连到 `decay`，对应 `n1` 到 `n2`，中途有两个折点。[交叉示例](../examples/crossing.json) 中 `n0` 到 `n3`、`n1` 到 `n2` 均无中间折点。[仓库的重排测试](https://github.com/s010mn/AtmaPlot/blob/6a093f6a4398965ce2c8855564ddb9596258a573/tests/cli.rs#L63-L99)也只读取源文件。
 
-**桌面导出未实测。** 完整渲染会[调用 draw.io Desktop 导出 SVG、PDF、PNG](https://github.com/s010mn/AtmaPlot/blob/6a093f6a4398965ce2c8855564ddb9596258a573/src/output.rs#L108-L137)。程序[检查进程成功和文件非空](https://github.com/s010mn/AtmaPlot/blob/6a093f6a4398965ce2c8855564ddb9596258a573/src/output.rs#L12-L36)，未检查箭头朝向、裁切、遮挡或编辑行为。查看成图可以判断可见线段与箭头。若 SVG 或 PNG [另含嵌入的模型](https://www.drawio.com/docs/reference/file-format/)，可提取后单独核对。当前命令未显式要求嵌入。
+**本次调研未运行桌面导出。** 完整渲染会[调用 draw.io Desktop 导出 SVG、PDF、PNG](https://github.com/s010mn/AtmaPlot/blob/6a093f6a4398965ce2c8855564ddb9596258a573/src/output.rs#L108-L137)。程序[检查进程成功和文件非空](https://github.com/s010mn/AtmaPlot/blob/6a093f6a4398965ce2c8855564ddb9596258a573/src/output.rs#L12-L36)，未检查箭头朝向、裁切、遮挡或编辑行为。查看成图可以判断可见线段与箭头。若 SVG 或 PNG [另含嵌入的模型](https://www.drawio.com/docs/reference/file-format/)，可提取后单独核对。当前命令未显式要求嵌入。
 
 **移动、改名和重开未实测。** 可在副本中分别拖动源节点和目标节点，观察[固定连接点](https://www.drawio.com/docs/manual/connectors/connector-fixed-vs-floating/)是否随框移动，再改名、保存、关闭并重开。比对重开后的节点位置、新标签及所有有向引用，再次拖动确认仍能编辑。另查折点是否压框。[官方手册](https://www.drawio.com/docs/manual/connectors/waypoints-connectors/)说明默认折点可留在原位，启用 `followTerminals` 会改变行为。记录实测的 Desktop 版本和该设置，结论仅覆盖实际操作过的样例。
 
