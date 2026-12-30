@@ -92,13 +92,12 @@ pub fn layouts(widths: &[f64], edges: &[[usize; 2]]) -> Result<Vec<Layout>, Stri
     Ok(candidates)
 }
 
-// Work in distance along the flow and distance across it until the final projection.
 #[derive(Clone, Copy, Default)]
 struct Node {
-    start: f64,
-    end: f64,
-    middle: f64,
-    span: f64,
+    along_start: f64,
+    along_end: f64,
+    cross_center: f64,
+    cross_span: f64,
     rank: usize,
 }
 
@@ -134,10 +133,10 @@ fn place(widths: &[f64], edges: &[[usize; 2]], ranks: &[Vec<usize>], down: bool)
         let mut offset = (free - spaces * padding) / 2.0;
         for &i in rank {
             nodes[i] = Node {
-                start,
-                end: start + depths[r],
-                middle: offset + span(i) / 2.0,
-                span: span(i),
+                along_start: start,
+                along_end: start + depths[r],
+                cross_center: offset + span(i) / 2.0,
+                cross_span: span(i),
                 rank: r,
             };
             offset += span(i) + padding;
@@ -155,8 +154,8 @@ fn place(widths: &[f64], edges: &[[usize; 2]], ranks: &[Vec<usize>], down: bool)
     let boxes = nodes
         .iter()
         .map(|node| {
-            let [left, top] = point(node.start, node.middle - node.span / 2.0);
-            let [right, bottom] = point(node.end, node.middle + node.span / 2.0);
+            let [left, top] = point(node.along_start, node.cross_center - node.cross_span / 2.0);
+            let [right, bottom] = point(node.along_end, node.cross_center + node.cross_span / 2.0);
             [left, bottom, right, top]
         })
         .collect();
@@ -184,13 +183,12 @@ fn place(widths: &[f64], edges: &[[usize; 2]], ranks: &[Vec<usize>], down: bool)
     let mut routes: Vec<_> = edges
         .iter()
         .enumerate()
-        .map(|(k, &[a, _])| vec![point(nodes[a].end, outgoing[k])])
+        .map(|(k, &[a, _])| vec![point(nodes[a].along_end, outgoing[k])])
         .collect();
     for (r, moves) in channels.iter_mut().enumerate() {
-        // A path turning toward the outside of a fan must bend first.
         moves.sort_by(|&(_, s, t), &(_, u, v)| {
-            let order = |s: f64, t: f64| if s < t { -s } else { s };
-            order(s, t).total_cmp(&order(u, v))
+            let outer_bends_first = |s: f64, t: f64| if s < t { -s } else { s };
+            outer_bends_first(s, t).total_cmp(&outer_bends_first(u, v))
         });
         let mut levels = vec![0; moves.len()];
         for (i, &(_, s, t)) in moves.iter().enumerate() {
@@ -203,7 +201,8 @@ fn place(widths: &[f64], edges: &[[usize; 2]], ranks: &[Vec<usize>], down: bool)
         let last = levels.iter().copied().max().unwrap_or(0) as f64;
         let pitch = ((gap - 2.0 * ARROW_SPACE) / last.max(1.0)).min(2.0);
         for (&(k, s, t), level) in moves.iter().zip(levels) {
-            let bend = nodes[ranks[r][0]].end + gap / 2.0 + (level as f64 - last / 2.0) * pitch;
+            let bend =
+                nodes[ranks[r][0]].along_end + gap / 2.0 + (level as f64 - last / 2.0) * pitch;
             routes[k].extend([point(bend, s), point(bend, t)]);
         }
     }
@@ -213,12 +212,11 @@ fn place(widths: &[f64], edges: &[[usize; 2]], ranks: &[Vec<usize>], down: bool)
         } else {
             incoming[k]
         };
-        routes[k].push(point(nodes[b].start, port));
+        routes[k].push(point(nodes[b].along_start, port));
     }
     Some(Layout { boxes, routes })
 }
 
-// Reserve distinct ports in the order of the opposite endpoints.
 fn ports(nodes: &[Node], edges: &[[usize; 2]], side: usize) -> Vec<f64> {
     let mut incident = vec![Vec::new(); nodes.len()];
     for (k, edge) in edges.iter().enumerate() {
@@ -232,13 +230,14 @@ fn ports(nodes: &[Node], edges: &[[usize; 2]], side: usize) -> Vec<f64> {
                 if node.rank.abs_diff(other.rank) > 1 {
                     f64::INFINITY
                 } else {
-                    other.middle
+                    other.cross_center
                 }
             };
             key(a).total_cmp(&key(b))
         });
         for (j, &k) in list.iter().enumerate() {
-            ports[k] = node.middle + node.span * ((j + 1) as f64 / (list.len() + 1) as f64 - 0.5);
+            ports[k] = node.cross_center
+                + node.cross_span * ((j + 1) as f64 / (list.len() + 1) as f64 - 0.5);
         }
     }
     ports

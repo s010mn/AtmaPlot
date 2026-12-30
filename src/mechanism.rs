@@ -150,7 +150,6 @@ impl Element {
                     r"\draw[{}] ({x:.4},{y:.4}) ellipse ({rx:.4} and {ry:.4});",
                     style.tikz()
                 )?;
-                // Keep the editable ellipse in TikZ. The layout scorer uses chords.
                 let (mut a, mut b) = (x + rx, *y);
                 for i in 1..=96 {
                     let (sin, cos) = (std::f64::consts::TAU * i as f64 / 96.0).sin_cos();
@@ -202,18 +201,25 @@ impl Element {
 
 impl Label {
     fn bounds(&self, [x, y]: Point) -> [f64; 4] {
-        // Approximate 10.5 pt at 1.4 mm per unit, with clearance for strokes.
-        let width: f64 = self
+        const EM: f64 = 10.5 * 25.4 / 72.27 / 1.4;
+        const CLEARANCE: f64 = 0.55;
+        let width_em: f64 = self
             .text
             .chars()
             .map(|c| match c {
-                'm' | 'w' => 2.2,
-                'a'..='z' | '0'..='9' | ' ' | '(' | ')' => 1.65,
-                _ => 2.65,
+                'm' | 'w' => 0.83,
+                'a'..='z' | '0'..='9' | ' ' | '(' | ')' => 0.625,
+                _ => 1.0,
             })
             .sum();
-        let half = width / 2.0 + 0.55;
-        [x - half, y - 1.85, x + half, y + 1.85]
+        let half_width = width_em * EM / 2.0 + CLEARANCE;
+        let half_height = EM / 2.0 + CLEARANCE;
+        [
+            x - half_width,
+            y - half_height,
+            x + half_width,
+            y + half_height,
+        ]
     }
 
     fn escaped(&self) -> Result<String> {
