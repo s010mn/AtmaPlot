@@ -1,0 +1,38 @@
+{
+  "kind": "mechanism",
+  "elements": [
+    {"type": "ellipse", "center": [27, 35], "radii": [10, 23], "style": "filled"},
+    {"type": "path", "points": [[11, 58], [26, 58]], "style": "guide"},
+    {"type": "path", "points": [[11, 12], [26, 12]], "style": "guide"},
+    {"type": "path", "points": [[12, 12], [12, 58]], "arrows": "both"},
+    {"type": "path", "points": [[17, 35], [37, 35]], "arrows": "both"},
+
+    {"type": "ellipse", "center": [73, 35], "radii": [10, 23], "style": "dashed"},
+    {"type": "ellipse", "center": [73, 35], "radii": [5, 23], "style": "filled"},
+    {"type": "path", "points": [[68, 35], [78, 35]], "arrows": "both"},
+    {"type": "path", "points": [[51, 50], [64, 50]], "arrows": "end"},
+    {"type": "path", "points": [[51, 42.5], [62, 42.5]], "arrows": "end"},
+    {"type": "path", "points": [[51, 35], [61.5, 35]], "arrows": "end"},
+    {"type": "path", "points": [[51, 27.5], [62, 27.5]], "arrows": "end"},
+    {"type": "path", "points": [[51, 20], [64, 20]], "arrows": "end"},
+    {"type": "path", "points": [[95, 50], [82, 50]], "arrows": "end"},
+    {"type": "path", "points": [[95, 42.5], [84, 42.5]], "arrows": "end"},
+    {"type": "path", "points": [[95, 35], [84.5, 35]], "arrows": "end"},
+    {"type": "path", "points": [[95, 27.5], [84, 27.5]], "arrows": "end"},
+    {"type": "path", "points": [[95, 20], [82, 20]], "arrows": "end"},
+
+    {"type": "path", "points": [[29, 65], [36, 65]], "style": "dashed"},
+    {"type": "path", "points": [[53, 65], [60, 65]]}
+  ],
+  "labels": [
+    {"text": "缝宽", "positions": [[27, 35], [27, 39]]},
+    {"text": "缝高", "positions": [[6.5, 35]]},
+    {"text": "缝宽", "positions": [[73, 39]]},
+    {"text": "法向压应力", "positions": [[57, 55]]},
+    {"text": "法向压应力", "positions": [[89, 55]]},
+    {"text": "初始轮廓", "positions": [[43, 65]]},
+    {"text": "当前轮廓", "positions": [[67, 65]]},
+    {"text": "(a) 初始裂缝截面", "positions": [[27, 5]]},
+    {"text": "(b) 受压后的裂缝截面", "positions": [[73, 5]]}
+  ]
+}
