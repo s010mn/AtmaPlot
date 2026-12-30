@@ -1,0 +1,10 @@
+/target/
+/.audit/
+/out/
+/local/
+*.opju
+*.opj
+*.log
+*.fasl
+*.exe
+__pycache__/
