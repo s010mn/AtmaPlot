@@ -25,7 +25,7 @@ cargo run --release --locked -- plan examples/rising.json
 cargo run --release --locked -- replay examples/replay.json
 ```
 
-上升曲线经过右上角。候选 0 的图例压住曲线，候选 1 把图例移到左上角。查看 `choice` 和 `conflicts` 可以核对选择。运行 `replay` 会检查五个案例，任一案例违反预期就以非零状态退出。
+上升曲线经过右上角。候选 0 的图例压住曲线，候选 1 把图例移到左上角。[加一条水平参考线](examples/horizontal.json)后，两处都被占用，图例移到右下角。查看 `choice` 和 `conflicts` 可以核对选择。运行 `replay` 会检查[回放清单](examples/replay.json)，任一案例违反预期就以非零状态退出。
 
 ## 生成源文件
 
@@ -55,6 +55,12 @@ cargo run --release --locked -- render examples/flow.json -o out/flow
 ```
 
 每次指定一个新目录。完整导出成功后，目录里有可编辑源文件、三种预览和 `report.json`。已有目录会保留。命令不会自动上传文件。原始数据可能进入 OPJU 和导出的矢量图，私有材料请保存在本地。
+
+将 SVG 插入缺少原字体的文档时，可用 `--outline-text` 把文字转成路径。先把 Poppler 的 `pdftocairo` 加入 PATH。以下命令保留[五步流程](examples/chain.json)的可编辑节点，并从导出的 PDF 生成 `figure.svg`。
+
+```text
+cargo run --release --locked -- render examples/chain.json --outline-text -o out/chain
+```
 
 线图通过一个[固定的 Python 适配文件](bridge/origin.py)调用 OriginPilot 提供的 Origin 内置接口。程序会重开 OPJU，检查工作表各列、曲线数、数据集名称、轴标题和框内图例。出现 `LEGEND_UNCHECKED` 时，导出审计无法确定透明图例的边界。请在最终尺寸下检查文字和线样与数据的间距。
 

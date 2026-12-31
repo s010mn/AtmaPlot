@@ -29,10 +29,14 @@ for axis in ("x", "y"):
 pub.axes(layer)
 for value in plan["x_refs"]:
     pub.vline(layer, value)
+for value in plan["y_refs"]:
+    pub.hline(layer, value)
 layer.lt_exec("legend -r;")
 legend = layer.label("Legend")
 legend.text = "\n".join(entries)
 pub.legend(layer, pos=plan["legend"])
+# Origin can reposition the legend during export without changing its saved coordinates.
+legend.set_int("smartpos", 0)
 written = legend.text
 datasets = [p.name for p in layer.plot_list()]
 
@@ -47,7 +51,10 @@ def verify():
         not p["dataset"] or p["type_id"] != 200 for p in plots
     ):
         raise RuntimeError("Reopened line datasets differ")
-    if gl.label("Legend").text != written or not pub.check_legends(saved)["legends_inside"]:
+    saved_legend = gl.label("Legend")
+    if saved_legend.get_int("smartpos"):
+        raise RuntimeError("Origin re-enabled automatic legend placement")
+    if saved_legend.text != written or not pub.check_legends(saved)["legends_inside"]:
         raise RuntimeError("Reopened legend changed or extends outside the frame")
     return {"line_datasets": datasets, "legend_position": plan["legend"]}
 

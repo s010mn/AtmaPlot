@@ -18,6 +18,8 @@ pub struct Line {
     ylim: Option<[f64; 3]>,
     #[serde(default)]
     x_refs: Vec<f64>,
+    #[serde(default)]
+    y_refs: Vec<f64>,
 }
 
 #[derive(Deserialize)]
@@ -36,6 +38,7 @@ pub struct Plot {
     xlim: [f64; 3],
     ylim: [f64; 3],
     x_refs: Vec<f64>,
+    y_refs: Vec<f64>,
     pub legend: &'static str,
 }
 
@@ -147,10 +150,12 @@ impl Line {
         );
         let xlim = limits(self.xlim, x.iter().copied())?;
         let ylim = limits(self.ylim, series.iter().flat_map(|s| s.y.iter().copied()))?;
-        ensure!(
-            self.x_refs.iter().all(|r| *r >= xlim[0] && *r <= xlim[1]),
-            "reference outside x range"
-        );
+        for (axis, refs, [lo, hi, _]) in [("x", &self.x_refs, xlim), ("y", &self.y_refs, ylim)] {
+            ensure!(
+                refs.iter().all(|r| (lo..=hi).contains(r)),
+                "reference outside {axis} range"
+            );
+        }
         Ok(Plot {
             x,
             series,
@@ -159,6 +164,7 @@ impl Line {
             xlim,
             ylim,
             x_refs: self.x_refs,
+            y_refs: self.y_refs,
             legend: "tr",
         })
     }
@@ -186,6 +192,9 @@ impl Plot {
         }
         for &v in &self.x_refs {
             strokes.push([x(v), 0., x(v), 70.]);
+        }
+        for &v in &self.y_refs {
+            strokes.push([0., y(v), 100., y(v)]);
         }
         let width = 11.
             + self
