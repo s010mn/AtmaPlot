@@ -29,12 +29,21 @@ enum Command {
         spec: PathBuf,
         #[arg(short, long)]
         out: PathBuf,
-        /// Write only .drawio or .tex and the decision report.
-        #[arg(long)]
-        source_only: bool,
+        #[command(flatten)]
+        options: RenderOptions,
     },
     /// Check a suite of layout regressions without rendering.
     Replay { suite: PathBuf },
+}
+
+#[derive(clap::Args)]
+struct RenderOptions {
+    /// Write only .drawio or .tex and the decision report.
+    #[arg(long)]
+    source_only: bool,
+    /// Convert PDF glyphs to SVG paths using pdftocairo.
+    #[arg(long, conflicts_with = "source_only")]
+    outline_text: bool,
 }
 
 #[derive(Default, Clone)]
@@ -133,17 +142,13 @@ fn main() -> Result<()> {
         Command::Plan { spec } => {
             println!("{}", serde_json::to_string_pretty(&plan(&spec)?.decision)?);
         }
-        Command::Render {
-            spec,
-            out,
-            source_only,
-        } => {
+        Command::Render { spec, out, options } => {
             ensure!(
                 !out.try_exists()?,
                 "output already exists: {}",
                 out.display()
             );
-            output::render(plan(&spec)?, &out, source_only)?;
+            output::render(plan(&spec)?, &out, options)?;
             println!("{}", out.join("report.json").display());
         }
         Command::Replay { suite } => replay(&suite)?,

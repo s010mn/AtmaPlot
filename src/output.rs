@@ -1,4 +1,4 @@
-use crate::{Plan, Product, line::Plot};
+use crate::{Plan, Product, RenderOptions, line::Plot};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 use std::{
@@ -91,9 +91,6 @@ fn latex(dir: &Path) -> Result<()> {
         "XeLaTeX reported a missing glyph"
     );
     fs::copy(build.path().join("figure.pdf"), dir.join("figure.pdf"))?;
-    run(Command::new("pdftocairo")
-        .current_dir(dir)
-        .args(["-svg", "figure.pdf", "figure.svg"]))?;
     run(Command::new("pdftocairo").current_dir(dir).args([
         "-png",
         "-singlefile",
@@ -118,12 +115,15 @@ fn drawio_bin() -> OsString {
     "drawio".into()
 }
 
-fn drawio(dir: &Path) -> Result<()> {
+fn drawio(dir: &Path, outline_text: bool) -> Result<()> {
     for format in ["svg", "pdf", "png"] {
+        if outline_text && format == "svg" {
+            continue;
+        }
         let mut command = Command::new(drawio_bin());
         command.args(["--export", "--format", format, "--border", "24"]);
         match format {
-            "png" => command.args(["--width", "2200"]),
+            "png" => command.args(["--width", "3307"]),
             "pdf" => command.arg("--crop"),
             _ => &mut command,
         };
@@ -136,7 +136,9 @@ fn drawio(dir: &Path) -> Result<()> {
     Ok(())
 }
 
-pub fn render(plan: Plan, out: &Path, source_only: bool) -> Result<()> {
+pub fn render(plan: Plan, out: &Path, options: RenderOptions) -> Result<()> {
+    let source_only = options.source_only;
+    let svg_from_pdf = options.outline_text || matches!(plan.product, Product::Tikz(_));
     let out = std::path::absolute(out)?;
     let parent = out.parent().context("output needs a directory name")?;
     fs::create_dir_all(parent)?;
@@ -173,11 +175,19 @@ pub fn render(plan: Plan, out: &Path, source_only: bool) -> Result<()> {
         Product::Drawio(xml) => {
             fs::write(dir.join("figure.drawio"), xml)?;
             if !source_only {
-                drawio(dir)?;
+                drawio(dir, options.outline_text)?;
             }
         }
     }
     if !source_only {
+        if svg_from_pdf {
+            run(Command::new("pdftocairo").current_dir(dir).args([
+                "-svg",
+                "figure.pdf",
+                "figure.svg",
+            ]))?;
+            report["svg_source"] = json!("figure.pdf");
+        }
         for name in ["figure.png", "figure.svg", "figure.pdf"] {
             check(dir, name)?;
         }

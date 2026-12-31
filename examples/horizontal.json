@@ -1,0 +1,11 @@
+{
+  "kind": "line",
+  "csv": "rising.csv",
+  "x": "x",
+  "series": [{"column": "response", "label": "Response"}],
+  "xlabel": "Time/s",
+  "ylabel": "Relative response",
+  "xlim": [0, 6, 1],
+  "ylim": [0, 1, 0.2],
+  "y_refs": [0.94]
+}

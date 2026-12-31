@@ -48,7 +48,7 @@ impl Flow {
                 .chars()
                 .map(|c| if c.is_ascii() { 1.55 } else { 2.35 })
                 .sum::<f64>();
-            widths.push((advance + 7.0).max(15.));
+            widths.push((advance + 5.0).max(13.));
         }
         ensure!(han <= 120, "flow exceeds 120 Chinese characters");
         let lookup = |id: &String| {
